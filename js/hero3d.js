@@ -55,7 +55,7 @@
   const TARGET = small() ? 11000 : 24000;
   const weight = (m) => m.a.distanceTo(m.b) * (m.k === 0 ? 3.2 : m.k === 1 ? 1 : 0.8);
   const totalW = M.reduce((s, m) => s + weight(m), 0);
-  const GRID_PTS = small() ? 900 : 1800, DUST = small() ? 400 : 900;
+  const GRID_PTS = 0, DUST = small() ? 260 : 600;
   const N = TARGET + GRID_PTS + DUST;
   const pos = new Float32Array(N * 3), sca = new Float32Array(N * 3), rnd = new Float32Array(N), kind = new Float32Array(N), del = new Float32Array(N), siz = new Float32Array(N);
   let i = 0;
@@ -90,12 +90,6 @@
       put(tmp, m.k, m.d + t * 0.08, m.k === 0 ? 1 : 0.9);
     }
   });
-  // drafting grid on the ground (dotted lines)
-  const gl = [];
-  XS.forEach((x) => gl.push([V(x, 0, -16), V(x, 0, 16)]));
-  [-SPAN, SPAN].forEach((z) => gl.push([V(-19, 0, z), V(19, 0, z)]));
-  const per = Math.floor(GRID_PTS / gl.length);
-  gl.forEach(([a, b]) => { for (let q = 0; q < per; q++) put(tmp.lerpVectors(a, b, q / per), 3, 0.05, 0.75); });
   // ambient dust
   while (i < N) { put(tmp.set((R() - 0.5) * 70, R() * 26, (R() - 0.5) * 50), 4, 0.1, 0.6); }
 
@@ -109,7 +103,7 @@
 
   const uni = {
     uForm: { value: reduce ? 1 : 0 }, uDisperse: { value: 0 }, uTime: { value: 0 },
-    uMouse: { value: new T.Vector2(9, 9) }, uAspect: { value: 1 }, uPR: { value: PR }, uSize: { value: 2.3 },
+    uMouse: { value: new T.Vector2(9, 9) }, uAspect: { value: 1 }, uPR: { value: PR }, uSize: { value: 2.0 }, uZoom: { value: 1 },
     uC0: { value: new T.Color() }, uC1: { value: new T.Color() }, uC2: { value: new T.Color() }, uC3: { value: new T.Color() },
     uAlpha: { value: 1 }
   };
@@ -117,7 +111,7 @@
     uniforms: uni, transparent: true, depthWrite: false,
     vertexShader: `
       attribute vec3 aScatter; attribute float aRand; attribute float aKind; attribute float aDelay; attribute float aSize;
-      uniform float uForm, uDisperse, uTime, uAspect, uPR, uSize; uniform vec2 uMouse;
+      uniform float uForm, uDisperse, uTime, uAspect, uPR, uSize, uZoom; uniform vec2 uMouse;
       varying float vA; varying float vK; varying float vR;
       void main(){
         float t = clamp((uForm * 1.7 - aDelay) / 0.7, 0.0, 1.0);
@@ -134,10 +128,11 @@
         vec2 ndc = cl.xy / cl.w;
         vec2 dm = (ndc - uMouse) * vec2(uAspect, 1.0);
         float dist = length(dm);
-        float push = (1.0 - smoothstep(0.0, 0.22, dist)) * (1.0 - d);
-        mv.xy += normalize(dm + 1e-5) * push * (-mv.z) * 0.035;
+        float push = 1.0 - smoothstep(0.0, 0.2, dist);
+        push = push * push * (1.0 - d);
+        mv.xy += normalize(dm + 1e-5) * push * (-mv.z) * 0.012;
         gl_Position = projectionMatrix * mv;
-        gl_PointSize = uSize * aSize * uPR * (85.0 / -mv.z) * (1.0 + push * 1.2);
+        gl_PointSize = max(1.0, uSize * aSize * uPR * uZoom * (85.0 / -mv.z) * (1.0 + push * 0.2));
         vA = (aKind > 3.5 ? 0.35 : aKind > 2.5 ? 0.55 : 1.0) * (0.25 + 0.75 * t) * (1.0 - d * 0.92);
         vK = aKind; vR = aRand + push;
       }`,
@@ -147,9 +142,9 @@
       void main(){
         float r = length(gl_PointCoord - 0.5);
         if (r > 0.5) discard;
-        float a = (1.0 - smoothstep(0.1, 0.5, r)) * vA * uAlpha;
+        float a = (1.0 - smoothstep(0.34, 0.5, r)) * vA * uAlpha;
         vec3 c = vK < 0.5 ? uC0 : vK < 1.5 ? uC1 : vK < 2.5 ? uC2 : uC3;
-        c = mix(c, uC2, clamp(vR - 1.0, 0.0, 1.0) * 0.8);
+        c = mix(c, uC1, clamp(vR - 1.0, 0.0, 1.0) * 0.5);
         gl_FragColor = vec4(c, a);
       }`
   });
@@ -168,8 +163,8 @@
     uni.uC1.value.set(dark ? 0x7aa2ff : 0x2563eb);
     uni.uC2.value.set(dark ? 0xff8a3d : 0xff6a1a);
     uni.uC3.value.set(dark ? 0x5a6b8f : 0x8a96ad);
-    mat.blending = dark ? T.AdditiveBlending : T.NormalBlending;
-    uni.uSize.value = dark ? 2.1 : 2.4;
+    mat.blending = T.NormalBlending;  /* additive blending piled dots into a soft glow */
+    uni.uSize.value = dark ? 1.8 : 2.0;
     lineMat.color.set(dark ? 0x7aa2ff : 0x0a2152);
     mat.needsUpdate = true;
   }
@@ -198,6 +193,7 @@
     /* projected half extents of the frame at zoom 1 (worst case over rotation): 15.7 x 9.4 units */
     const k = H / (2 * DIST * Math.tan(T.MathUtils.degToRad(camera.fov / 2)));
     camera.zoom = Math.max(0.3, Math.min(small() ? 1 : 1.2, (bw / 2) / (15.7 * k), (bh / 2) / (9.4 * k)));
+    uni.uZoom.value = Math.max(0.75, camera.zoom);
     camera.setViewOffset(W, H, W / 2 - (bx0 + bx1) / 2, H / 2 - (by0 + by1) / 2, W, H);
     camera.updateProjectionMatrix();
   }

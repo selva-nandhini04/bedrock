@@ -48,7 +48,7 @@ export function layout(page) {
 <title>${title}</title>
 <meta name="description" content="${description}">
 ${keywords ? `<meta name="keywords" content="${keywords}">` : ''}
-<meta name="claude:search" content="Five-page website for Bedrock Engineering Services, a structural design and Tekla steel detailing company. Editorial layouts with full-bleed engineering photography, a home hero where a 3D steel building forms from dots, a blueprint-to-steel comparison slider, stacking process cards, a draggable project reel, and light and dark themes.">
+<meta name="claude:search" content="Five-page website for Bedrock Engineering Services, a structural design and Tekla steel detailing company. Editorial layouts with full-bleed engineering photography, a home hero where a 3D steel building forms from dots, a blueprint-to-steel comparison slider, stacking process cards, a pinned service sequence, tilting industry cards with a pixel reveal, a 3D curved project carousel, and light and dark themes.">
 <link rel="canonical" href="${SITE.url}/${file === 'index.html' ? '' : file}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${SITE.name}">
