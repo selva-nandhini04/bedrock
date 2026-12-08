@@ -51,47 +51,42 @@
     add(V(b, EAVE + 0.3, s * SPAN), V(a, RIDGE + 0.3, 0), 0.05, 0.05, 2, 0.64);
   }));
 
-  /* ---------- sample points on member surfaces ---------- */
-  const TARGET = small() ? 11000 : 24000;
-  const weight = (m) => m.a.distanceTo(m.b) * (m.k === 0 ? 3.2 : m.k === 1 ? 1 : 0.8);
-  const totalW = M.reduce((s, m) => s + weight(m), 0);
-  const GRID_PTS = 0, DUST = small() ? 260 : 600;
-  const N = TARGET + GRID_PTS + DUST;
-  const pos = new Float32Array(N * 3), sca = new Float32Array(N * 3), rnd = new Float32Array(N), kind = new Float32Array(N), del = new Float32Array(N), siz = new Float32Array(N);
-  let i = 0;
+  /* ---------- evenly spaced dots along member edges (crisp dotted lines, not a random fill) ---------- */
+  const TARGET = small() ? 8000 : 15000;
   const tmp = new T.Vector3(), u = new T.Vector3(), v = new T.Vector3(), dir = new T.Vector3();
   const R = Math.random;
-  function scatter(j, p) {
-    const th = R() * Math.PI * 2, ph = Math.acos(2 * R() - 1), r = 30 + R() * 55;
-    sca[j * 3] = p.x * 0.3 + r * Math.sin(ph) * Math.cos(th);
-    sca[j * 3 + 1] = Math.abs(p.y + r * Math.cos(ph) * 0.6) + 2;
-    sca[j * 3 + 2] = p.z * 0.3 + r * Math.sin(ph) * Math.sin(th);
-  }
-  function put(p, k, d, s) {
-    pos[i * 3] = p.x; pos[i * 3 + 1] = p.y; pos[i * 3 + 2] = p.z;
-    scatter(i, p); rnd[i] = R(); kind[i] = k; del[i] = d + R() * 0.22; siz[i] = s * (0.7 + R() * 0.6); i++;
-  }
+  const lines = [];
   M.forEach((m) => {
-    const n = Math.round((weight(m) / totalW) * TARGET);
     dir.subVectors(m.b, m.a).normalize();
     const hint = Math.abs(dir.y) > 0.9 ? V(0, 0, 1) : V(0, 1, 0);
     u.copy(hint).addScaledVector(dir, -hint.dot(dir)).normalize();
     v.crossVectors(dir, u).normalize();
-    const L = m.a.distanceTo(m.b);
-    for (let q = 0; q < n && i < TARGET; q++) {
-      const t = R();
-      let du, dv;
-      const r = R();
-      if (m.k === 2) { du = (R() - 0.5) * m.h; dv = (R() - 0.5) * m.w; }
-      else if (r < 0.36) { du = m.h / 2; dv = (R() < 0.5 ? 1 : -1) * (R() < 0.55 ? m.w / 2 : R() * m.w / 2); }
-      else if (r < 0.72) { du = -m.h / 2; dv = (R() < 0.5 ? 1 : -1) * (R() < 0.55 ? m.w / 2 : R() * m.w / 2); }
-      else { du = (R() - 0.5) * m.h; dv = 0; }
-      tmp.copy(m.a).addScaledVector(dir, t * L).addScaledVector(u, du).addScaledVector(v, dv);
-      put(tmp, m.k, m.d + t * 0.08, m.k === 0 ? 1 : 0.9);
-    }
+    const h = m.h / 2, w = m.w / 2;
+    const offs = m.k === 0 ? [[h, w], [h, -w], [-h, w], [-h, -w], [0, 0]] : m.k === 1 ? [[h, 0], [-h, 0]] : [[0, 0]];
+    offs.forEach(([du, dv]) => lines.push({
+      a: m.a.clone().addScaledVector(u, du).addScaledVector(v, dv),
+      b: m.b.clone().addScaledVector(u, du).addScaledVector(v, dv), m
+    }));
   });
-  // ambient dust
-  while (i < N) { put(tmp.set((R() - 0.5) * 70, R() * 26, (R() - 0.5) * 50), 4, 0.1, 0.6); }
+  const totalL = lines.reduce((t, l) => t + l.a.distanceTo(l.b), 0);
+  const step = totalL / TARGET;
+  const N = TARGET + lines.length + 8;
+  const pos = new Float32Array(N * 3), sca = new Float32Array(N * 3), rnd = new Float32Array(N), kind = new Float32Array(N), del = new Float32Array(N), siz = new Float32Array(N);
+  let i = 0;
+  function scatter(j, q) {
+    const th = R() * Math.PI * 2, ph = Math.acos(2 * R() - 1), r = 30 + R() * 55;
+    sca[j * 3] = q.x * 0.3 + r * Math.sin(ph) * Math.cos(th);
+    sca[j * 3 + 1] = Math.abs(q.y + r * Math.cos(ph) * 0.6) + 2;
+    sca[j * 3 + 2] = q.z * 0.3 + r * Math.sin(ph) * Math.sin(th);
+  }
+  function put(q, k, d, sz) {
+    pos[i * 3] = q.x; pos[i * 3 + 1] = q.y; pos[i * 3 + 2] = q.z;
+    scatter(i, q); rnd[i] = R(); kind[i] = k; del[i] = d + R() * 0.22; siz[i] = sz; i++;
+  }
+  lines.forEach(({ a, b, m }) => {
+    const n = Math.max(2, Math.floor(a.distanceTo(b) / step));
+    for (let q = 0; q <= n && i < N; q++) put(tmp.lerpVectors(a, b, q / n), m.k, m.d + (q / n) * 0.08, m.k === 0 ? 1 : m.k === 1 ? 0.85 : 0.75);
+  });
 
   const geo = new T.BufferGeometry();
   geo.setAttribute('position', new T.BufferAttribute(pos, 3));
@@ -121,7 +116,7 @@
         d = d * d * (3.0 - 2.0 * d);
         vec3 swirl = vec3(sin(aRand * 47.0 + uTime * 0.6), 0.6 + fract(aRand * 13.7), cos(aRand * 31.0 + uTime * 0.5));
         p += (aScatter - position) * 0.55 * d + swirl * 9.0 * d;
-        float wob = aKind > 3.5 ? 0.6 : 0.05;
+        float wob = 0.0;
         p += wob * vec3(sin(uTime * 1.2 + aRand * 40.0), cos(uTime * 0.9 + aRand * 22.0), sin(uTime * 0.7 + aRand * 13.0));
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         vec4 cl = projectionMatrix * mv;
@@ -133,7 +128,7 @@
         mv.xy += normalize(dm + 1e-5) * push * (-mv.z) * 0.012;
         gl_Position = projectionMatrix * mv;
         gl_PointSize = max(1.0, uSize * aSize * uPR * uZoom * (85.0 / -mv.z) * (1.0 + push * 0.2));
-        vA = (aKind > 3.5 ? 0.35 : aKind > 2.5 ? 0.55 : 1.0) * (0.25 + 0.75 * t) * (1.0 - d * 0.92);
+        vA = (0.3 + 0.7 * t) * (1.0 - d * 0.92);
         vK = aKind; vR = aRand + push;
       }`,
     fragmentShader: `
@@ -142,14 +137,58 @@
       void main(){
         float r = length(gl_PointCoord - 0.5);
         if (r > 0.5) discard;
-        float a = (1.0 - smoothstep(0.34, 0.5, r)) * vA * uAlpha;
+        float a = (1.0 - smoothstep(0.4, 0.5, r)) * vA * uAlpha;
         vec3 c = vK < 0.5 ? uC0 : vK < 1.5 ? uC1 : vK < 2.5 ? uC2 : uC3;
         c = mix(c, uC1, clamp(vR - 1.0, 0.0, 1.0) * 0.5);
         gl_FragColor = vec4(c, a);
       }`
   });
+  geo.setDrawRange(0, i);
   const points = new T.Points(geo, mat);
   group.add(points);
+
+  /* ambient dust across the whole hero: tiny, faint, drifting, moves aside for the cursor */
+  const DN = small() ? 240 : 620;
+  const dp = new Float32Array(DN * 3), dv = new Float32Array(DN * 2), ds = new Float32Array(DN);
+  for (let k = 0; k < DN; k++) {
+    dp[k * 3] = R() * 2.2 - 1.1; dp[k * 3 + 1] = R() * 2.2 - 1.1; dp[k * 3 + 2] = R();
+    const an = R() * Math.PI * 2, sp = 0.003 + R() * 0.009;
+    dv[k * 2] = Math.cos(an) * sp; dv[k * 2 + 1] = Math.sin(an) * sp; ds[k] = 1.1 + R() * 1.1;
+  }
+  const dgeo = new T.BufferGeometry();
+  dgeo.setAttribute('position', new T.BufferAttribute(dp, 3));
+  dgeo.setAttribute('aVel', new T.BufferAttribute(dv, 2));
+  dgeo.setAttribute('aSize', new T.BufferAttribute(ds, 1));
+  const dmat = new T.ShaderMaterial({
+    uniforms: { uTime: uni.uTime, uMouse: uni.uMouse, uAspect: uni.uAspect, uPR: uni.uPR, uShow: uni.uForm, uCol: { value: new T.Color() }, uAlpha: { value: 0.3 } },
+    transparent: true, depthWrite: false, depthTest: false,
+    vertexShader: `
+      attribute vec2 aVel; attribute float aSize;
+      uniform float uTime, uAspect, uPR, uShow; uniform vec2 uMouse;
+      varying float vA;
+      void main(){
+        vec2 p = position.xy + aVel * uTime;
+        p = mod(p + 1.1, 2.2) - 1.1;
+        p.y += sin(uTime * 0.25 + position.z * 40.0) * 0.012;
+        vec2 dm = (p - uMouse) * vec2(uAspect, 1.0);
+        float f = 1.0 - smoothstep(0.0, 0.26, length(dm));
+        f *= f;
+        p += normalize(dm + 1e-5) / vec2(uAspect, 1.0) * f * 0.08;
+        gl_Position = vec4(p, 0.0, 1.0);
+        gl_PointSize = aSize * uPR * (1.0 + f * 0.5);
+        vA = (0.35 + 0.65 * position.z) * (1.0 + f * 1.4) * clamp(uShow * 1.5, 0.0, 1.0);
+      }`,
+    fragmentShader: `
+      uniform vec3 uCol; uniform float uAlpha; varying float vA;
+      void main(){
+        float r = length(gl_PointCoord - 0.5);
+        if (r > 0.5) discard;
+        gl_FragColor = vec4(uCol, vA * uAlpha * (1.0 - smoothstep(0.3, 0.5, r)));
+      }`
+  });
+  const dust = new T.Points(dgeo, dmat);
+  dust.frustumCulled = false; dust.renderOrder = -1;
+  scene.add(dust);
 
   /* faint member axes, like a wireframe that settles in after the points */
   const lp = [];
@@ -166,6 +205,8 @@
     mat.blending = T.NormalBlending;  /* additive blending piled dots into a soft glow */
     uni.uSize.value = dark ? 1.8 : 2.0;
     lineMat.color.set(dark ? 0x7aa2ff : 0x0a2152);
+    dmat.uniforms.uCol.value.set(dark ? 0xb4c8ff : 0x0a2152);
+    dmat.uniforms.uAlpha.value = dark ? 0.34 : 0.26;
     mat.needsUpdate = true;
   }
   theme();
