@@ -1,0 +1,184 @@
+// Shared layout: <head>, navigation, footer and reusable section builders.
+export const SITE = {
+  name: 'Bedrock Engineering Services',
+  short: 'Bedrock',
+  email: 'hello@bedrock.example',          // TODO: real email
+  phone: '+91 00000 00000',                // TODO: real phone
+  phoneHref: '+910000000000',
+  address: 'Office address, City, State, India', // TODO: real address
+  url: 'https://www.example.com'           // TODO: real domain (canonical / Open Graph)
+};
+
+export const NAV = [
+  ['index.html', 'Home'],
+  ['about.html', 'About'],
+  ['services.html', 'Services'],
+  ['execution.html', 'Project Execution'],
+  ['contact.html', 'Contact']
+];
+
+const icon = {
+  sun: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8Z"/></svg>'
+};
+export const arrow = '<svg class="ico-arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+export function layout(page) {
+  const { file, title, description, keywords, body, scripts = [], bodyClass = '' } = page;
+  const navLinks = NAV.map(([href, label]) =>
+    `<a href="${href}"${href === file ? ' aria-current="page"' : ''}>${label}</a>`).join('');
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'ProfessionalService',
+    name: SITE.name,
+    slogan: 'Structural Design',
+    description: 'Structural engineering and design support: 3D Tekla modelling, structural steel detailing, fabrication shop drawings, GA and erection drawings, assembly and single-part drawings and material take-off reports.',
+    url: SITE.url,
+    logo: `${SITE.url}/assets/logo-full-light.png`,
+    image: `${SITE.url}/img/frame-blue.jpg`,
+    email: SITE.email,
+    telephone: SITE.phone,
+    knowsAbout: ['Structural design', 'Tekla Structures', 'Structural steel detailing', 'Shop drawings', 'Erection drawings', 'Material take-off']
+  };
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title>
+<meta name="description" content="${description}">
+${keywords ? `<meta name="keywords" content="${keywords}">` : ''}
+<meta name="claude:search" content="Five-page website for Bedrock Engineering Services, a structural design and Tekla steel detailing company. Editorial layouts with full-bleed engineering photography, a home hero where a 3D steel building forms from dots, a blueprint-to-steel comparison slider, stacking process cards, a draggable project reel, and light and dark themes.">
+<link rel="canonical" href="${SITE.url}/${file === 'index.html' ? '' : file}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${SITE.name}">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${description}">
+<meta property="og:image" content="${SITE.url}/img/frame-blue.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a2152">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/favicon-512.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<script>try{var t=localStorage.getItem('bes-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.theme='light'}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<script type="application/ld+json">${JSON.stringify(schema)}</script>
+</head>
+<body class="${bodyClass}">
+<div class="curtain" aria-hidden="true"><img src="assets/favicon-512.png" alt=""></div>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <a href="index.html" class="logo" aria-label="${SITE.name}, home">
+      <img class="logo-light" src="assets/logo-h-light.png" alt="${SITE.name}" width="685" height="96">
+      <img class="logo-dark" src="assets/logo-h-dark.png" alt="" width="685" height="96">
+    </a>
+    <nav class="nav-links" aria-label="Main"><span class="pill" aria-hidden="true"></span>${navLinks}</nav>
+    <div class="nav-tools">
+      <button class="theme-btn" id="themeBtn" aria-label="Switch between light and dark theme">${icon.sun}${icon.moon}</button>
+      <a href="contact.html" class="btn btn-sm btn-brand">Project enquiry</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="sheet"><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<div class="sheet-menu" id="sheet" aria-hidden="true">
+  <nav aria-label="Mobile">${NAV.map(([href, label], i) => `<a href="${href}"${href === file ? ' aria-current="page"' : ''}><small>0${i + 1}</small>${label}</a>`).join('')}</nav>
+  <a href="contact.html" class="btn btn-brand btn-block">Project enquiry</a>
+</div>
+
+<main id="main">
+${body}
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <img class="logo-light" src="assets/logo-full-light.png" alt="${SITE.name}, Structural Design" width="720" height="437" loading="lazy">
+        <img class="logo-dark" src="assets/logo-full-dark.png" alt="" width="720" height="437" loading="lazy">
+      </div>
+      <div class="foot-cols">
+        <div><h3>Company</h3>${NAV.map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}</div>
+        <div><h3>Services</h3>
+          <a href="services.html#tekla-modelling">3D Tekla modelling</a>
+          <a href="services.html#steel-detailing">Structural steel detailing</a>
+          <a href="services.html#shop-drawings">Fabrication shop drawings</a>
+          <a href="services.html#ga-erection">GA &amp; erection drawings</a>
+          <a href="services.html#assembly-parts">Assembly &amp; single-part drawings</a>
+          <a href="services.html#material-take-off">Material take-off reports</a>
+        </div>
+        <div><h3>Contact</h3>
+          <a href="mailto:${SITE.email}">${SITE.email}</a>
+          <a href="tel:${SITE.phoneHref}">${SITE.phone}</a>
+          <p>${SITE.address}</p>
+        </div>
+      </div>
+    </div>
+    <p class="foot-word" aria-hidden="true">Bedrock</p>
+    <div class="foot-bottom">
+      <p>© <span data-year>2026</span> ${SITE.name}. Structural design &amp; steel detailing.</p>
+      <a href="#main" class="to-top">Back to top ↑</a>
+    </div>
+  </div>
+</footer>
+
+${scripts.map((s) => `<script src="${s}"></script>`).join('\n')}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+<script src="js/site.js"></script>
+${bodyClass.includes('home') ? '<script src="js/hero3d.js"></script>' : ''}
+</body>
+</html>
+`;
+}
+
+/* ---------- reusable builders ---------- */
+export const img = (name, alt, cls = '', extra = '') =>
+  `<div class="ph ${cls}" ${extra}><img src="img/${name}.jpg" alt="${alt}" loading="lazy" decoding="async"></div>`;
+
+/* Page hero: full-bleed photograph revealed tile by tile, title set on two lines. */
+export const pageHero = ({ image, alt, eyebrow, lines, text, small = false }) => `
+<section class="phero${small ? ' phero-sm' : ''}" data-hero>
+  <div class="phero-media ph" data-hero-media><img src="img/${image}.jpg" alt="${alt}" fetchpriority="high"></div>
+  <div class="tiles" aria-hidden="true">${'<i></i>'.repeat(24)}</div>
+  <div class="phero-shade"></div>
+  <div class="phero-copy wrap">
+    <p class="eyebrow light">${eyebrow}</p>
+    <h1 class="lines">${lines.map((l) => `<span class="ln"><span>${l}</span></span>`).join('')}</h1>
+    <p class="lead" data-fade>${text}</p>
+  </div>
+</section>`;
+
+/* Section heading: eyebrow + title revealed as a block (no word splitting). */
+export const head = ({ eyebrow, title, sub = '', cls = '' }) => `
+<div class="head ${cls}">
+  <p class="eyebrow">${eyebrow}</p>
+  <h2 data-rise>${title}</h2>
+  ${sub ? `<p class="sub" data-fade>${sub}</p>` : ''}
+</div>`;
+
+/* Closing CTA: an inset photo that expands to full width as you scroll (scroll mask). */
+export const cta = ({ image, alt, title, text, button = 'Start a project', href = 'contact.html' }) => `
+<section class="cta" data-mask>
+  <div class="cta-frame">
+    <div class="ph cta-media"><img src="img/${image}.jpg" alt="${alt}" loading="lazy"></div>
+    <div class="cta-shade"></div>
+    <div class="cta-copy wrap">
+      <h2 data-rise>${title}</h2>
+      <p data-fade>${text}</p>
+      <a href="${href}" class="btn btn-light" data-fade>${button}${arrow}</a>
+    </div>
+  </div>
+</section>`;
+
+export const faq = (items) => `<div class="faq-list">${items.map(([q, a], i) => `
+  <div class="qa">
+    <button class="q" aria-expanded="false" aria-controls="faq-a${i}" id="faq-q${i}"><span>${q}</span><i class="pm" aria-hidden="true"></i></button>
+    <div class="a" id="faq-a${i}" role="region" aria-labelledby="faq-q${i}"><div><p>${a}</p></div></div>
+  </div>`).join('')}</div>`;
