@@ -2,7 +2,7 @@
 
 Usage: python tools/logo2.py <source.png>
 Writes assets/logo-h-dark.png (white, for dark backgrounds), assets/logo-h-light.png
-(navy, for light backgrounds), assets/mark-white.png, and the favicon set (BR letters).
+(navy, for light backgrounds), assets/mark-white.png, and the favicon set (full mark on navy).
 """
 import sys
 import numpy as np
@@ -71,6 +71,7 @@ keep = np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s > sizes.max() * 0.2
 keep = ndimage.binary_dilation(keep, iterations=2)
 br = rgba(col[box[1]:box[3], bx0:divider - 20], sub_a * keep)
 br = br.crop(br.getbbox())
+fav = mark.crop(mark.getbbox())  # favicon uses the full new mark: buildings + BR
 
 
 def icon(size, art, pad_ratio, radius_ratio):
@@ -85,8 +86,8 @@ def icon(size, art, pad_ratio, radius_ratio):
     return out
 
 
-icon(512, br, 0.16, 0.22).save('assets/favicon-512.png', optimize=True)
-icon(32, br, 0.12, 0.22).save('assets/favicon-32.png', optimize=True)
-icon(256, br, 0.14, 0.22).save('assets/favicon.ico', sizes=[(16, 16), (32, 32), (48, 48), (64, 64)])
-icon(180, br, 0.18, 0.0).save('assets/apple-touch-icon.png', optimize=True)
+icon(512, fav, 0.09, 0.22).save('assets/favicon-512.png', optimize=True)
+icon(32, fav, 0.04, 0.22).save('assets/favicon-32.png', optimize=True)
+icon(256, fav, 0.05, 0.22).save('assets/favicon.ico', sizes=[(16, 16), (32, 32), (48, 48), (64, 64)])
+icon(180, fav, 0.12, 0.0).save('assets/apple-touch-icon.png', optimize=True)
 print('done')
