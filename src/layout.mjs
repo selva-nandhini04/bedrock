@@ -38,7 +38,7 @@ export function layout(page) {
     slogan: 'Structural Design',
     description: 'Structural engineering and design support: 3D Tekla modelling, structural steel detailing, fabrication shop drawings, GA and erection drawings, assembly and single-part drawings and material take-off reports.',
     url: SITE.url,
-    logo: `${SITE.url}/assets/logo-full-light.png`,
+    logo: `${SITE.url}/assets/logo-h-light.png`,
     image: `${SITE.url}/img/frame-blue.jpg`,
     email: SITE.email,
     telephone: SITE.phone,
@@ -74,14 +74,14 @@ ${keywords ? `<meta name="keywords" content="${keywords}">` : ''}
 <script type="application/ld+json">${JSON.stringify(schema)}</script>
 </head>
 <body class="${bodyClass}">
-<div class="curtain" aria-hidden="true"><img src="assets/favicon-512.png" alt=""></div>
+<div class="curtain" aria-hidden="true"><img src="assets/mark-white.png" alt=""></div>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="nav" id="nav">
   <div class="nav-in">
     <a href="index.html" class="logo" aria-label="${SITE.name}, home">
-      <img class="logo-light" src="assets/logo-h-light.png" alt="${SITE.name}" width="685" height="96">
-      <img class="logo-dark" src="assets/logo-h-dark.png" alt="" width="685" height="96">
+      <img class="logo-light" src="assets/logo-h-light.png" alt="${SITE.name}" width="1378" height="200">
+      <img class="logo-dark" src="assets/logo-h-dark.png" alt="" width="1378" height="200">
     </a>
     <nav class="nav-links" aria-label="Main"><span class="pill" aria-hidden="true"></span>${navLinks}</nav>
     <div class="nav-tools">
@@ -105,8 +105,8 @@ ${body}
   <div class="wrap">
     <div class="foot-top">
       <div class="foot-brand">
-        <img class="logo-light" src="assets/logo-full-light.png" alt="${SITE.name}, Structural Design" width="720" height="437" loading="lazy">
-        <img class="logo-dark" src="assets/logo-full-dark.png" alt="" width="720" height="437" loading="lazy">
+        <img class="logo-light" src="assets/logo-h-light.png" alt="${SITE.name}" width="1378" height="200" loading="lazy">
+        <img class="logo-dark" src="assets/logo-h-dark.png" alt="" width="1378" height="200" loading="lazy">
       </div>
       <div class="foot-cols">
         <div><h3>Company</h3>${NAV.map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}</div>

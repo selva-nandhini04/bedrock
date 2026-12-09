@@ -60,7 +60,7 @@ p{margin:0;color:var(--ink2);text-wrap:pretty}
 
 /* curtain */
 .curtain{position:fixed;inset:0;z-index:250;background:var(--navy);display:grid;place-items:center;animation:curtainFallback .6s 2.5s forwards}
-.curtain img{width:88px;filter:brightness(0) invert(1)}
+.curtain img{width:150px;height:auto}
 @keyframes curtainFallback{to{opacity:0;visibility:hidden}}
 
 /* buttons & links */
@@ -81,7 +81,7 @@ p{margin:0;color:var(--ink2);text-wrap:pretty}
 .nav.scrolled{border-bottom-color:var(--line)}
 .nav.hide{transform:translateY(-100%)}
 .nav-in{max-width:1320px;margin:0 auto;padding:0 var(--pad);height:68px;display:flex;align-items:center;justify-content:space-between;gap:20px}
-.logo img{height:30px;width:auto}
+.logo img{height:34px;width:auto}
 [data-theme=dark] .logo-light,[data-theme=light] .logo-dark{display:none}
 .nav-links{position:relative;display:flex;gap:2px;font-size:14px;padding:4px;border-radius:999px}
 .nav-links a{position:relative;z-index:1;padding:8px 14px;border-radius:999px;color:var(--ink2);transition:color .3s}
@@ -532,7 +532,7 @@ dialog[open]{animation:dlg .5s var(--ease)}
 /* ---------- FOOTER ---------- */
 .footer{background:var(--bg2);padding:clamp(64px,7vw,100px) 0 28px;overflow:hidden;margin-top:clamp(60px,7vw,110px)}
 .foot-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:48px}
-.foot-brand img{width:230px;height:auto}
+.foot-brand img{width:min(320px,100%);height:auto}
 .foot-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
 .foot-cols h3{font:600 14px var(--text);margin-bottom:12px}
 .foot-cols a,.foot-cols p{display:block;font-size:14px;color:var(--mute);padding:5px 0;transition:color .3s;overflow-wrap:anywhere}
@@ -542,6 +542,7 @@ dialog[open]{animation:dlg .5s var(--ease)}
 
 /* ---------- RESPONSIVE ---------- */
 @media (max-width:1100px){
+  .logo img{height:28px}
   .schematic{grid-template-columns:minmax(0,1fr)}
   .sl{width:2px;height:32px;justify-self:center;transform:scaleY(var(--p));transform-origin:50% 0}
   .sl::after{right:auto;left:-4px;top:auto;bottom:-1px;border-top:8px solid var(--ink);border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:0}
@@ -610,7 +611,7 @@ dialog[open]{animation:dlg .5s var(--ease)}
 @media (max-width:600px){
   body{font-size:16px}
   .nav-tools .btn{display:none}
-  .logo img{height:26px}
+  .logo img{height:28px}
   .hero-ctas .btn{flex:1 1 auto}
   .figures{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:12px}
   .figures dd{font-size:13px}
