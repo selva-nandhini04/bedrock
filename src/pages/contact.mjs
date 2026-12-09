@@ -42,7 +42,7 @@ ${pageHero({ image: 'cranes', alt: 'Tower cranes over a construction site', eyeb
       <dl>
         <div><dt>Email</dt><dd><a href="mailto:${SITE.email}">${SITE.email}</a></dd></div>
         <div><dt>Phone</dt><dd><a href="tel:${SITE.phoneHref}">${SITE.phone}</a></dd></div>
-        <div><dt>Office</dt><dd>${SITE.address}</dd></div>
+        <div><dt>Office</dt><dd>${SITE.addressHtml}</dd></div>
       </dl>
     </aside>
   </div>

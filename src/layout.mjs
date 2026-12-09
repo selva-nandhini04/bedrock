@@ -7,7 +7,8 @@ export const SITE = {
   phoneHref: '+917550066823',
   whatsapp: '917550066823',
   waText: 'Hello Bedrock Engineering Services, I would like to discuss a steel detailing project. Could you please get in touch?',
-  address: 'Office address, City, State, India', // TODO: real address
+  address: 'Thandurai, Near Avadi, Chennai 600072',
+  addressHtml: 'Bedrock Engineering Services<br>Thandurai, Near Avadi,<br>Chennai 600072',
   url: 'https://www.example.com'           // TODO: real domain (canonical / Open Graph)
 };
 
@@ -41,6 +42,7 @@ export function layout(page) {
     image: `${SITE.url}/img/frame-blue.jpg`,
     email: SITE.email,
     telephone: SITE.phone,
+    address: { '@type': 'PostalAddress', streetAddress: 'Thandurai, Near Avadi', addressLocality: 'Chennai', postalCode: '600072', addressRegion: 'Tamil Nadu', addressCountry: 'IN' },
     knowsAbout: ['Structural design', 'Tekla Structures', 'Structural steel detailing', 'Shop drawings', 'Erection drawings', 'Material take-off']
   };
   return `<!DOCTYPE html>
@@ -120,7 +122,7 @@ ${body}
           <a href="mailto:${SITE.email}">${SITE.email}</a>
           <a href="tel:${SITE.phoneHref}">${SITE.phone}</a>
           <a href="https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(SITE.waText)}" target="_blank" rel="noopener">WhatsApp us</a>
-          <p>${SITE.address}</p>
+          <p>${SITE.addressHtml}</p>
         </div>
       </div>
     </div>
