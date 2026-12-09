@@ -1,13 +1,18 @@
-"""Build site logo assets from the client's horizontal logo (white artwork on black).
+"""Build site logo assets from the client's horizontal colour logo (artwork on black).
 
 Usage: python tools/logo2.py <source.png>
-Writes assets/logo-h-dark.png (white, for dark backgrounds), assets/logo-h-light.png
-(navy, for light backgrounds), assets/mark-white.png, and the favicon set (full mark on navy).
+
+Writes:
+  assets/logo-h-dark.png   original colours on transparent, for dark backgrounds
+  assets/logo-h-light.png  colour version for light backgrounds: white/grey parts become
+                           navy (subtitle slate); blue steel and orange accent keep their colour
+  assets/mark-dark.png     mark only (steel frame + BR), original colours
+  assets/mark-light.png    mark only, light-background colours
+  favicon set              light mark on a white rounded tile
 """
 import sys
 import numpy as np
 from PIL import Image, ImageDraw
-from scipy import ndimage
 
 src = Image.open(sys.argv[1]).convert('RGB')
 a = np.asarray(src).astype(np.float32)
@@ -15,70 +20,86 @@ H, W, _ = a.shape
 
 # black -> transparent: alpha from brightness, colour un-premultiplied
 mx = a.max(axis=2)
-alpha = np.clip((mx - 14) / (255 - 14), 0, 1)
+alpha = np.clip((mx - 16) / (255 - 16), 0, 1)
 col = np.clip(a / np.maximum(alpha[..., None], 1e-3), 0, 255)
 col[alpha == 0] = 0
 
-ys, xs = np.where(alpha > 0.05)
+on = alpha > 0.05
+ys, xs = np.where(on)
 x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
 pad = 6
 box = (max(0, x0 - pad), max(0, y0 - pad), min(W, x1 + pad + 1), min(H, y1 + pad + 1))
 
-orange = (col[..., 0] - col[..., 2] > 60) & (alpha > 0.05)
+# divider: the first thin, tall vertical rule after the mark
+tall = (alpha > 0.4).sum(axis=0) > (y1 - y0) * 0.55
+divider = None
+x = x0
+while x < x1:
+    if tall[x]:
+        run = x
+        while run < x1 and tall[run]:
+            run += 1
+        # the divider is a lone rule: nearly empty columns a little way either side
+        side = lambda c: (alpha[:, c] > 0.3).sum() < (y1 - y0) * 0.1
+        if run - x < 16 and side(max(x0, x - 12)) and side(min(x1, run + 12)):
+            divider = (x + run) // 2
+            break
+        x = run
+    x += 1
+assert divider, 'divider not found'
 
-# divider between mark and wordmark; gap between BEDROCK and the subtitle
-divider = 752
+# subtitle starts below the first empty row band under BEDROCK
 rows = (alpha[:, divider + 20:] > 0.3).sum(axis=1)
-band = [y for y in range(y0, y1) if rows[y] == 0]
-sub_top = max([y for y in band if y < y0 + (y1 - y0) * 0.8] or [int(y0 + (y1 - y0) * 0.62)])
+mid = y0 + (y1 - y0) // 2
+sub_top = next(y for y in range(mid, y1) if rows[y] == 0)
+
+cmax = col.max(axis=2)
+sat = (cmax - col.min(axis=2)) / np.maximum(cmax, 1)
+neutral = sat < 0.28
 
 
 def rgba(c, al):
     return Image.fromarray(np.dstack([c, al * 255]).astype(np.uint8), 'RGBA')
 
 
-dark = rgba(col, alpha).crop(box)
-
 navy = np.array([10, 33, 82], np.float32)
 slate = np.array([84, 94, 116], np.float32)
-lc = np.empty_like(col)
-lc[:] = navy
+lc = col.copy()
 yy, xx = np.mgrid[0:H, 0:W]
-lc[(yy > sub_top) & (xx > divider + 10)] = slate
-lc[orange] = col[orange]
-light = rgba(lc, alpha).crop(box)
+lc[neutral] = navy
+lc[neutral & (yy > sub_top) & (xx > divider + 10)] = slate
+# saturated (blue steel, orange accent): keep hue, full strength on light backgrounds
+la = np.where(neutral, alpha, np.clip(alpha * 1.7, 0, 1))
+lc[~neutral] = lc[~neutral] * 0.86  # slightly deeper blue for contrast on white
+
+dark = rgba(col, alpha)
+light = rgba(lc, la)
 
 
 def save_h(img, path, h):
+    img = img.crop(box)
     w = round(img.width * h / img.height)
     img.resize((w, h), Image.LANCZOS).save(path, optimize=True)
     return w
 
 
-print('logo', save_h(dark, 'assets/logo-h-dark.png', 200), 200)
+print('logo', save_h(dark, 'assets/logo-h-dark.png', 200), 200, 'divider', divider)
 save_h(light, 'assets/logo-h-light.png', 200)
 
-# mark (buildings + BR) only, white
-mark = rgba(col, alpha).crop((box[0], box[1], divider - 20, box[3]))
-mark.crop(mark.getbbox()).save('assets/mark-white.png', optimize=True)
-
-# favicon art: the B and R letters only (drop the building fragments that touch the crop)
-bx0 = 276
-sub_a = alpha[box[1]:box[3], bx0:divider - 20].copy()
-lab, n = ndimage.label(sub_a > 0.25)
-sizes = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
-keep = np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s > sizes.max() * 0.25])
-keep = ndimage.binary_dilation(keep, iterations=2)
-br = rgba(col[box[1]:box[3], bx0:divider - 20], sub_a * keep)
-br = br.crop(br.getbbox())
-fav = mark.crop(mark.getbbox())  # favicon uses the full new mark: buildings + BR
+mbox = (box[0], box[1], divider - 18, box[3])
+mark_d = dark.crop(mbox)
+mark_d = mark_d.crop(mark_d.getbbox())
+mark_l = light.crop(mbox)
+mark_l = mark_l.crop(mark_l.getbbox())
+mark_d.save('assets/mark-dark.png', optimize=True)
+mark_l.save('assets/mark-light.png', optimize=True)
 
 
-def icon(size, art, pad_ratio, radius_ratio):
+def icon(size, art, pad_ratio, radius_ratio, bg=(255, 255, 255, 255)):
     out = Image.new('RGBA', (size, size), (0, 0, 0, 0))
     mask = Image.new('L', (size, size), 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, size - 1, size - 1), radius=int(size * radius_ratio), fill=255)
-    out.paste(Image.new('RGBA', (size, size), (10, 33, 82, 255)), (0, 0), mask)
+    out.paste(Image.new('RGBA', (size, size), bg), (0, 0), mask)
     inner = int(size * (1 - 2 * pad_ratio))
     s = min(inner / art.width, inner / art.height)
     r = art.resize((max(1, round(art.width * s)), max(1, round(art.height * s))), Image.LANCZOS)
@@ -86,8 +107,8 @@ def icon(size, art, pad_ratio, radius_ratio):
     return out
 
 
-icon(512, fav, 0.09, 0.22).save('assets/favicon-512.png', optimize=True)
-icon(32, fav, 0.04, 0.22).save('assets/favicon-32.png', optimize=True)
-icon(256, fav, 0.05, 0.22).save('assets/favicon.ico', sizes=[(16, 16), (32, 32), (48, 48), (64, 64)])
-icon(180, fav, 0.12, 0.0).save('assets/apple-touch-icon.png', optimize=True)
+icon(512, mark_l, 0.08, 0.22).save('assets/favicon-512.png', optimize=True)
+icon(32, mark_l, 0.03, 0.22).save('assets/favicon-32.png', optimize=True)
+icon(256, mark_l, 0.04, 0.22).save('assets/favicon.ico', sizes=[(16, 16), (32, 32), (48, 48), (64, 64)])
+icon(180, mark_l, 0.1, 0.0).save('assets/apple-touch-icon.png', optimize=True)
 print('done')

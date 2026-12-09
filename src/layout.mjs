@@ -62,10 +62,10 @@ ${keywords ? `<meta name="keywords" content="${keywords}">` : ''}
 <meta property="og:image" content="${SITE.url}/img/frame-blue.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a2152">
-<link rel="icon" href="assets/favicon.ico?v=3" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=3">
-<link rel="icon" type="image/png" sizes="512x512" href="assets/favicon-512.png?v=3">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=3">
+<link rel="icon" href="assets/favicon.ico?v=4" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=4">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/favicon-512.png?v=4">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=4">
 <script>try{var t=localStorage.getItem('bes-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.theme='light'}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -74,14 +74,14 @@ ${keywords ? `<meta name="keywords" content="${keywords}">` : ''}
 <script type="application/ld+json">${JSON.stringify(schema)}</script>
 </head>
 <body class="${bodyClass}">
-<div class="curtain" aria-hidden="true"><img src="assets/mark-white.png" alt=""></div>
+<div class="curtain" aria-hidden="true"><img src="assets/mark-dark.png?v=4" alt=""></div>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="nav" id="nav">
   <div class="nav-in">
     <a href="index.html" class="logo" aria-label="${SITE.name}, home">
-      <img class="logo-light" src="assets/logo-h-light.png" alt="${SITE.name}" width="1378" height="200">
-      <img class="logo-dark" src="assets/logo-h-dark.png" alt="" width="1378" height="200">
+      <img class="logo-light" src="assets/logo-h-light.png?v=4" alt="${SITE.name}" width="1327" height="200">
+      <img class="logo-dark" src="assets/logo-h-dark.png?v=4" alt="" width="1327" height="200">
     </a>
     <nav class="nav-links" aria-label="Main"><span class="pill" aria-hidden="true"></span>${navLinks}</nav>
     <div class="nav-tools">
@@ -105,8 +105,8 @@ ${body}
   <div class="wrap">
     <div class="foot-top">
       <div class="foot-brand">
-        <img class="logo-light" src="assets/logo-h-light.png" alt="${SITE.name}" width="1378" height="200" loading="lazy">
-        <img class="logo-dark" src="assets/logo-h-dark.png" alt="" width="1378" height="200" loading="lazy">
+        <img class="logo-light" src="assets/logo-h-light.png?v=4" alt="${SITE.name}" width="1327" height="200" loading="lazy">
+        <img class="logo-dark" src="assets/logo-h-dark.png?v=4" alt="" width="1327" height="200" loading="lazy">
       </div>
       <div class="foot-cols">
         <div><h3>Company</h3>${NAV.map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}</div>
