@@ -424,6 +424,15 @@ dialog[open]{animation:dlg .5s var(--ease)}
 .sn-pair{display:grid;gap:12px}
 .sl{--p:1;height:2px;background:var(--ink);transform:scaleX(var(--p));transform-origin:0 50%;position:relative}
 .sl::after{content:"";position:absolute;right:-1px;top:-4px;border-left:8px solid var(--ink);border-top:5px solid transparent;border-bottom:5px solid transparent}
+/* ---------- EXECUTION: partner network ---------- */
+.partners{padding:clamp(90px,10vw,150px) 0;background:var(--bg2)}
+.partners-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(40px,7vw,110px);align-items:start}
+.partners-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.partners-list li{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:16px;row-gap:6px;padding:26px 0;border-bottom:1px solid var(--line)}
+.partners-list span{grid-row:span 2;font:600 13px/1.9 var(--text);color:var(--spark)}
+.partners-list p{color:var(--mute);font-size:16px}
+.b-link{margin-top:6px;font-size:14px;font-weight:500;color:#fff;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(255,255,255,.4);transition:text-decoration-color .3s}
+.b-link:hover{text-decoration-color:#fff}
 .routes-sec{padding:0 0 clamp(90px,10vw,150px)}
 .routes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,3vw,44px);align-items:start}
 .route{display:grid;gap:12px}
@@ -585,6 +594,7 @@ dialog[open]{animation:dlg .5s var(--ease)}
   .svc-cols{grid-template-columns:minmax(0,1fr)}
   .faq-wrap .head{position:static}
   .routes{grid-template-columns:minmax(0,1fr)}
+  .partners-grid{grid-template-columns:minmax(0,1fr)}
   .vtl-line{left:22px}
   .vtl-item,.vtl-item.r{grid-template-columns:46px minmax(0,1fr);column-gap:20px;row-gap:18px}
   .vtl-dot{grid-column:1;grid-row:1}
