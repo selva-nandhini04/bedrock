@@ -2,3 +2,5 @@ src/
 tools/
 img/_raw/
 build.mjs
+dev-server.mjs
+.env*

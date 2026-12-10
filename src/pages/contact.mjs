@@ -19,7 +19,7 @@ ${pageHero({ image: 'cranes', alt: 'Tower cranes over a construction site', eyeb
 
 <section class="contact-sec">
   <div class="wrap contact-grid">
-    <form class="form" id="form" novalidate>
+    <form class="form" id="form" novalidate data-endpoint="/api/enquiry">
       <h2>Send an enquiry</h2>
       <div class="frow">
         <div class="field"><input id="f-name" name="name" required placeholder=" " autocomplete="name"><label for="f-name">Your name</label></div>
@@ -34,6 +34,7 @@ ${pageHero({ image: 'cranes', alt: 'Tower cranes over a construction site', eyeb
         ${['3D Tekla model', 'Steel detailing', 'Shop drawings', 'GA &amp; erection', 'Assembly &amp; parts', 'Material take-off'].map((s, i) => `<label><input type="checkbox" name="need" value="${s.replace('&amp;', '&')}"${i ? '' : ' checked'}><span>${s}</span></label>`).join('')}
       </fieldset>
       <div class="field"><textarea id="f-msg" name="message" rows="5" placeholder=" "></textarea><label for="f-msg">Structure, tonnage, code and deadline</label></div>
+      <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button class="btn btn-brand" type="submit">Send enquiry${arrow}</button>
       <p class="form-status" id="formStatus" role="status"></p>
     </form>

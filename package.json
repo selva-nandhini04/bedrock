@@ -1,0 +1,12 @@
+{
+  "name": "bedrock-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node dev-server.mjs"
+  },
+  "dependencies": {
+    "nodemailer": "^10.6.6"
+  }
+}

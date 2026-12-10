@@ -38,21 +38,22 @@ const reel = [
 export default {
   file: 'index.html',
   bodyClass: 'home',
-  title: 'Bedrock Engineering Services | Structural Design & Tekla Steel Detailing',
-  description: 'Bedrock Engineering Services delivers structural design support, 3D Tekla modelling, structural steel detailing, fabrication shop drawings, GA and erection drawings and material take-off reports.',
-  keywords: 'structural design, structural engineering services, Tekla steel detailing, 3D Tekla modelling, fabrication shop drawings, GA and erection drawings, material take-off, PEB detailing',
+  title: 'Bedrock Engineering Services | Steel Detailing, Tekla Modelling & Shop Drawings',
+  description: 'Bedrock Engineering Services specialises in high-quality steel detailing: accurate 3D Tekla models, fabrication shop drawings, GA and erection drawings and material take-off reports, delivered on time at competitive prices.',
+  keywords: 'steel detailing services, structural steel detailing, Tekla steel detailing, 3D Tekla modelling, fabrication shop drawings, GA and erection drawings, material take-off, PEB detailing',
   scripts: ['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js'],
   body: `
 <section class="hero" id="hero">
   <canvas id="hero3d" aria-label="3D model of a steel-framed building made of points. Drag to rotate."></canvas>
   <div class="hero-in wrap">
-    <p class="eyebrow hero-eyebrow" data-fade>Bedrock Engineering Services <span class="sep">·</span> <span class="rotator" data-rotate="Structural design|Steel detailing|Tekla modelling|Fabrication drawings">Structural design</span></p>
+    <p class="eyebrow hero-eyebrow" data-fade>Bedrock Engineering Services <span class="sep">·</span> <span class="rotator" data-rotate="Steel detailing|Tekla modelling|Shop drawings|Erection drawings">Steel detailing</span></p>
     <h1 class="hero-title lines">
-      <span class="ln"><span>Engineering Stronger Foundations</span></span>
-      <span class="ln"><span class="tone">Through Precision Structural Design</span></span>
+      <span class="ln"><span>Engineering Precision.</span></span>
+      <span class="ln"><span class="tone">Delivering Excellence</span></span>
+      <span class="ln"><span class="tone">in Steel Detailing.</span></span>
     </h1>
     <div class="hero-foot">
-      <p class="lead" data-fade>Bedrock Engineering Services delivers innovative structural engineering and design solutions, combining technical expertise with precision and reliability.</p>
+      <p class="lead" data-fade>Bedrock Engineering Services specialises in high-quality steel detailing services, delivering accurate and reliable detailing solutions for structural steel projects. We are committed to meeting client requirements through precision, quality workmanship, timely delivery and competitive pricing.</p>
       <div class="hero-ctas" data-fade>
         <a href="contact.html" class="btn btn-brand">Start a project${arrow}</a>
         <a href="services.html" class="btn btn-ghost">Our services</a>
@@ -68,7 +69,7 @@ export default {
       <p class="eyebrow">About Bedrock</p>
       <p class="statement" data-words>Every fabricated beam starts as a line in a model. Our job is to make sure that line is right, so the steel that reaches site fits the first time.</p>
       <dl class="figures">
-        <div><dt data-count="6">6</dt><dd>Core structural detailing services</dd></div>
+        <div><dt data-count="6">6</dt><dd>Core steel detailing services</dd></div>
         <div><dt data-count="5">5</dt><dd>Steps from enquiry to submission</dd></div>
         <div><dt data-count="2">2</dt><dd>Delivery routes: in-house &amp; partner</dd></div>
       </dl>
@@ -81,7 +82,7 @@ export default {
   <div class="ss-pin">
     <div class="wrap ss-in">
       <div class="ss-top">
-        ${head({ eyebrow: 'Structural engineering services', title: 'Everything a steel package needs.' })}
+        ${head({ eyebrow: 'Steel detailing services', title: 'Everything a steel package needs.' })}
         <p class="ss-count" aria-hidden="true"><b class="ss-cur">01</b><span>/ 0${services.length}</span></p>
       </div>
       <div class="ss-stage">
@@ -105,7 +106,7 @@ export default {
 
 <section class="compare-sec">
   <div class="wrap">
-    ${head({ eyebrow: 'Structural design to steel', title: 'From the drawing board to the steel frame.', sub: 'Drag the handle. What we resolve on paper and in the model is what gets built on site.' })}
+    ${head({ eyebrow: 'Drawing to steel', title: 'From the drawing board to the steel frame.', sub: 'Drag the handle. What we resolve on paper and in the model is what gets built on site.' })}
   </div>
   <div class="wrap-wide">
     <div class="compare" data-compare style="--pos:50%">
@@ -120,7 +121,7 @@ export default {
 
 <section class="stack-sec">
   <div class="wrap">
-    ${head({ eyebrow: 'Design process', title: 'How a project moves through Bedrock.', sub: 'Five steps, the same on every job, so you always know where your project stands.' })}
+    ${head({ eyebrow: 'Detailing process', title: 'How a project moves through Bedrock.', sub: 'Five steps, the same on every job, so you always know where your project stands.' })}
     <div class="stack">
       ${steps.map(([im, alt, t, d], i) => `
       <article class="stack-card" style="--i:${i}">

@@ -2,10 +2,10 @@
 export const SITE = {
   name: 'Bedrock Engineering Services',
   short: 'Bedrock',
-  email: 'hello@bedrock.example',          // TODO: real email
-  phone: '+91 75500 66823',
-  phoneHref: '+917550066823',
-  whatsapp: '917550066823',
+  email: 'info@bedrockengineeringservices.com',
+  phone: '+91 93635 86622',
+  phoneHref: '+919363586622',
+  whatsapp: '919363586622',
   waText: 'Hello Bedrock Engineering Services, I would like to discuss a steel detailing project. Could you please get in touch?',
   address: 'Thandurai, Near Avadi, Chennai 600072',
   addressHtml: 'Bedrock Engineering Services<br>Thandurai, Near Avadi,<br>Chennai 600072',
@@ -80,8 +80,8 @@ ${keywords ? `<meta name="keywords" content="${keywords}">` : ''}
 <header class="nav" id="nav">
   <div class="nav-in">
     <a href="index.html" class="logo" aria-label="${SITE.name}, home">
-      <img class="logo-light" src="assets/logo-h-light.png?v=4" alt="${SITE.name}" width="1327" height="200">
-      <img class="logo-dark" src="assets/logo-h-dark.png?v=4" alt="" width="1327" height="200">
+      <img class="logo-light" src="assets/logo-h-light.png?v=5" alt="${SITE.name}" width="1390" height="200">
+      <img class="logo-dark" src="assets/logo-h-dark.png?v=5" alt="" width="1390" height="200">
     </a>
     <nav class="nav-links" aria-label="Main"><span class="pill" aria-hidden="true"></span>${navLinks}</nav>
     <div class="nav-tools">
@@ -105,8 +105,8 @@ ${body}
   <div class="wrap">
     <div class="foot-top">
       <div class="foot-brand">
-        <img class="logo-light" src="assets/logo-h-light.png?v=4" alt="${SITE.name}" width="1327" height="200" loading="lazy">
-        <img class="logo-dark" src="assets/logo-h-dark.png?v=4" alt="" width="1327" height="200" loading="lazy">
+        <img class="logo-light" src="assets/logo-h-light.png?v=5" alt="${SITE.name}" width="1390" height="200" loading="lazy">
+        <img class="logo-dark" src="assets/logo-h-dark.png?v=5" alt="" width="1390" height="200" loading="lazy">
       </div>
       <div class="foot-cols">
         <div><h3>Company</h3>${NAV.map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}</div>

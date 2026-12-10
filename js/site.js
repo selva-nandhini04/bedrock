@@ -101,18 +101,45 @@
     box.addEventListener('pointerleave', () => box.classList.remove('active'));
   });
 
-  /* contact form (front end only until a backend is connected) */
+  /* contact form: posts to /api/enquiry, which emails it through Zoho Mail */
   const form = $('#form');
-  if (form) form.addEventListener('submit', (e) => {
+  if (form) form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const f = form.elements, status = $('#formStatus');
+    const f = form.elements, status = $('#formStatus'), btn = $('button[type="submit"]', form);
     const name = f.name.value.trim(), email = f.email.value.trim();
     if (!name || !/^\S+@\S+\.\S+$/.test(email)) {
       status.className = 'form-status err'; status.textContent = 'Please add your name and a valid email address.';
       (!name ? f.name : f.email).focus(); return;
     }
-    status.className = 'form-status ok';
-    status.textContent = `Thank you, ${name}. This form isn’t connected to an inbox yet, so please email us directly and attach your drawings.`;
+    if (f._honey.value) return; // spam bot filled the hidden field
+    const data = {
+      name, email,
+      company: f.company.value.trim(),
+      phone: f.phone.value.trim(),
+      needs: $$('input[name="need"]:checked', form).map((c) => c.value),
+      message: f.message.value.trim(),
+      page: location.href
+    };
+    btn.disabled = true; btn.setAttribute('aria-busy', 'true');
+    status.className = 'form-status'; status.textContent = 'Sending your enquiry…';
+    try {
+      const res = await fetch(form.dataset.endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(data)
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok || !out.ok) throw new Error(out.error || res.status);
+      form.reset();
+      status.className = 'form-status ok';
+      status.textContent = `Thank you, ${name}. Your enquiry has been sent successfully. We’ll get back to you shortly.`;
+    } catch (err) {
+      status.className = 'form-status err';
+      status.textContent = 'Sorry, your enquiry could not be sent. Please try again or email us directly.';
+      console.error('Enquiry form:', err);
+    } finally {
+      btn.disabled = false; btn.removeAttribute('aria-busy');
+    }
   });
 
   /* 3D curved carousel (portfolio): drag, swipe, keys, buttons; loops */
